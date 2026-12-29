@@ -77,3 +77,9 @@ Each result has `check_name`, `status`, `severity`, `evidence`, and `remediation
 - Clearer skip vs error vs fail labels in the UI
 - Allow-list of approved domains for intern testing
 - Automated tests against a local fixture site
+
+## Screenshots 
+<img width="1024" height="538" alt="image" src="https://github.com/user-attachments/assets/0a2b6208-ec6a-4bbc-8db0-bb2e48549bed" />
+<img width="1024" height="470" alt="image" src="https://github.com/user-attachments/assets/5bd2df72-a87c-45b1-b1d1-3ea6a166a709" />
+<img width="1024" height="563" alt="image" src="https://github.com/user-attachments/assets/434f4e26-ebdb-4c11-8857-e30d4b7d3e59" />
+<img width="1024" height="176" alt="image" src="https://github.com/user-attachments/assets/c225bd23-433a-48c6-88bb-3167db40595b" />
