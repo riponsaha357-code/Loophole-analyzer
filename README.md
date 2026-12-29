@@ -77,3 +77,10 @@ Each result has `check_name`, `status`, `severity`, `evidence`, and `remediation
 - Clearer skip vs error vs fail labels in the UI
 - Allow-list of approved domains for intern testing
 - Automated tests against a local fixture site
+
+## Screenshots
+
+screenshots/01_dashboard_scan_overview.jpg
+screenshots/02_scan_results_severity_filters.png
+screenshots/03_info_priority_passed_checks.png
+screenshots/04_export_assessment_reports.png
