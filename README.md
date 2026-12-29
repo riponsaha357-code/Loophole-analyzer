@@ -12,7 +12,7 @@ This is a **basic misconfiguration checker**. It does not prove a site is secure
 - **BeautifulSoup** (`beautifulsoup4`) — HTML parsing for mixed content
 - **Python `ssl` / `socket`** — certificate expiry inspection
 - **Data storage** — dual persistence: **MySQL** (`mysql-connector-python`) with automatic fallback to local structured **JSON files** (`scans/`)
-- **Reports** — multi-format export: **HTML** (interactive with badges), **CSV** (spreadsheet format), and **PDF** (ReportLab)
+- **Reports** — multi-format export: **HTML** (interactive with badges), **CSV** (spreadsheet format), **PDF** (ReportLab), and **PPTX** (`python-pptx`)
 
 ## Safe testing boundaries and SSRF protections
 
@@ -42,38 +42,42 @@ streamlit run app.py                 # Launch web UI
 4. Download **Download HTML Report** after a scan. History is stored in MySQL or local JSON files (`scans/`).
 5. Pre-generated sample reports are provided in the `sample_reports/` directory.
 
-The eight checks run **in parallel** (`ThreadPoolExecutor`, max 8 workers) on a **shared `requests.Session`** with connection pooling. Repeating the **same URL within 5 minutes** returns Streamlit-cached results (`@st.cache_data(ttl=300)`).
+All 15 checks run **in parallel** (`ThreadPoolExecutor`, max 15 workers) on a **shared `requests.Session`** with connection pooling.
 
-## The eight security checks
+## The 15 security checks
 
 | Check | What it does |
 | --- | --- |
-| HTTPS Availability | HEAD then GET on 405/failure; confirms HTTPS responds |
-| SSL Certificate | TLS on port 443; flags expired certs (High) or expiry within 30 days (Medium) |
-| Security Headers | CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy |
-| Cookie Security | `Set-Cookie` flags: Secure, HttpOnly, SameSite |
+| HTTPS Availability | HEAD then GET on 405/failure; confirms HTTPS responds (treats 200–399, 403, and 405 as reachable) |
+| SSL Certificate | TLS on port 443; flags expired/untrusted certs or obsolete TLS (High) and warns on expiry within 30 days (Warning/Low) |
+| Security Headers | CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, Cache-Control |
+| Cookie Security | `Set-Cookie` flags: `Secure`, `HttpOnly`, `SameSite` |
 | Server Disclosure | Version leakage in `Server` / `X-Powered-By` |
 | Directory Listing | Safe GET to `/images/`, `/uploads/`, `/static/` for listing markers |
-| Sensitive Files | Safe GET to `/robots.txt`, `/.env`, `/.git/HEAD` (no secret storage) |
+| Sensitive Files | Safe GET to `/robots.txt`, `/.env`, `/.git/HEAD`, `/.htaccess` (no secret storage) |
 | Mixed Content | HTTPS pages whose `<img>`, `<script>`, `<link>` use `http://` |
+| JS Injection & XSS Protection | Inspects CSP `script-src` rules and inline script/eval advisories |
+| URL Masking & Shortener Detection | Detects URL shorteners, brand spoofing/lookalike domains, and redirect mismatches |
+| Image & Sticker Parameter Analysis | Checks query parameters and HTML references for risky external image/sticker URLs |
+| CORS Misconfiguration | Read-only `Origin` probe checking `Access-Control-Allow-Origin` and `Access-Control-Allow-Credentials` |
+| HTTP to HTTPS Redirect | Verifies plain `http://` requests redirect cleanly to `https://` |
+| Dangerous HTTP Methods | Sends a safe `OPTIONS` probe to check for enabled methods (`TRACE`, `PUT`, `DELETE`, etc.) |
+| Subresource Integrity (SRI) | Checks external third-party `<script>` tags for `integrity` attributes |
 
 Each result has `check_name`, `status`, `severity`, `evidence`, and `remediation`. Timeouts, DNS failures, and TLS errors return **Error** (Info) — they are not treated as confirmed vulnerabilities.
 
 ## Known limitations
 
-- First version only covers these eight checks; it will miss most real-world vulnerabilities
+- Passive configuration auditing covers these 15 checks; it will miss deeper application-layer or authenticated vulnerabilities
 - Header **presence** is checked; CSP/HSTS **policy quality** is not fully scored
 - Directory and sensitive-file tests use a **small approved path list** only
 - Mixed content looks at the first HTML response, not every linked page or JS-built URL
 - Incomplete or failed network checks are **not** proof of a bug
 - MySQL is optional; scans still run and fall back to local JSON storage if it is down
-- Cache can serve a 5-minute-old result for the same URL
 
 ## Future scope
 
-- Optional PDF export (ReportLab)
 - Stronger header-value scoring and cookie classification
-- JSON/CSV export as an alternative to MySQL
 - Clearer skip vs error vs fail labels in the UI
 - Allow-list of approved domains for intern testing
 - Automated tests against a local fixture site
