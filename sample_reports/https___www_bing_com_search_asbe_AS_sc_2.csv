@@ -1,0 +1,37 @@
+Check Name,Status,Severity,Evidence,Remediation
+HTTPS Availability,Pass,Info,HTTPS responded with status 200 for https://www.bing.com/.,Continue serving the site exclusively over HTTPS.
+SSL Certificate,Pass,Info,Certificate for r.bing.com is valid until 2027-04-28 01:47 UTC.,Keep monitoring certificate expiry and automate renewal.
+Security Headers,Fail,Medium,"Missing Headers:
+- X-Frame-Options (recommended: SAMEORIGIN)
+- X-Content-Type-Options (recommended: nosniff)
+- Referrer-Policy (recommended: strict-origin-when-cross-origin)
+
+Present Headers:
+- Content-Security-Policy: script-src https: 'strict-dynamic' 'report-sample' 'wasm-unsafe-eval' 'nonce-YJX03QHSc3w2RuGy4vQIfvVvjA0pr1EA8eUXckb7kVY='; base-uri 'self';
+- Strict-Transport-Security: max-age=31536000; includeSubDomains; preload","Add the missing headers at the reverse proxy or origin. Starting values:
+Apache (.htaccess):
+Header always set Content-Security-Policy ""default-src 'self'""
+Header always set Strict-Transport-Security ""max-age=31536000; includeSubDomains; preload""
+Header always set X-Frame-Options ""SAMEORIGIN""
+Header always set X-Content-Type-Options ""nosniff""
+Header always set Referrer-Policy ""strict-origin-when-cross-origin""
+
+Nginx:
+add_header Content-Security-Policy ""default-src 'self'"" always;
+add_header Strict-Transport-Security ""max-age=31536000; includeSubDomains; preload"" always;
+add_header X-Frame-Options ""SAMEORIGIN"" always;
+add_header X-Content-Type-Options ""nosniff"" always;
+add_header Referrer-Policy ""strict-origin-when-cross-origin"" always;
+
+Cloudflare (Transform Rules -> Modify Response Header, or Page Rules):
+Set static: Content-Security-Policy = default-src 'self'
+Set static: Strict-Transport-Security = max-age=31536000; includeSubDomains; preload
+Set static: X-Frame-Options = SAMEORIGIN
+Set static: X-Content-Type-Options = nosniff
+Set static: Referrer-Policy = strict-origin-when-cross-origin
+Tighten CSP to match your real scripts, styles, and CDNs before using report-only then enforce."
+Cookie Security,Fail,Medium,"Cookie flag issues (names only; values omitted): MUID: missing HttpOnly (Medium); MUIDB: missing Secure (Medium), SameSite (Low); _EDGE_S: missing Secure (Medium), SameSite (Low); _EDGE_V: missing Secure (Medium), SameSite (Low); _SS: missing Secure (Medium), HttpOnly (Medium), SameSite (Low); SRCHS: missing Secure (Medium), HttpOnly (Medium), SameSite (Low); SRCHHPGUSR: missing Secure (Medium), HttpOnly (Medium), SameSite (Low); SRCHD: missing Secure (Medium), HttpOnly (Medium), SameSite (Low); SRCHUID: missing Secure (Medium), HttpOnly (Medium), SameSite (Low); SRCHUSR: missing Secure (Medium), HttpOnly (Medium), SameSite (Low)","Mark session cookies Secure, HttpOnly, and SameSite=Lax or Strict."
+Server Disclosure,Pass,Info,No Server or X-Powered-By header was present.,Avoid adding detailed software versions to HTTP banners.
+Directory Listing,Pass,Info,"No listing markers found on approved test paths: /images/, /uploads/, /static/.",Keep directory browsing disabled.
+Sensitive Files,Pass,Info,robots.txt is publicly readable (common; not treated as a secret). No sensitive config files were confirmed at /.env or /.git/HEAD.,Keep configuration and VCS files outside the web root.
+Mixed Content,Pass,Info,No http:// img/script/link subresources were found in the HTML.,Keep all subresources on HTTPS.
