@@ -14,7 +14,7 @@
 * **Language:** Python 3.10+
 * **Web Interface:** Streamlit (clean UI with metrics, categorized expanders, and history tab)
 * **Concurrency:** `ThreadPoolExecutor` running all 8 security checks in parallel with a shared `requests.Session` (HTTP connection pooling)
-* **Storage:** Dual-mode persistence — **MongoDB** with automatic fallback to local structured **JSON files** (`scans/`)
+* **Storage:** Dual-mode persistence — **MySQL** with automatic fallback to local structured **JSON files** (`scans/`)
 * **Parsing & Crypto:** `BeautifulSoup4` for HTML DOM parsing; standard library `ssl` and `socket` for low-level TLS handshake inspection
 
 ---
