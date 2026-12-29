@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Security Assessment Report</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --card: #ffffff; --text: #1f2937; --muted: #6b7280;
+      --line: #e5e7eb; --high: #dc2626; --medium: #ea580c; --low: #ca8a04; --info: #2563eb;
+    }
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 48px; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 12px; }
+    .meta { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+    .meta p { margin: 6px 0; }
+    .muted { color: var(--muted); }
+    .cards { display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
+    .card { background: var(--card); min-width: 120px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; text-align: center; }
+    .card strong { display: block; margin-bottom: 6px; }
+    table { border-collapse: collapse; width: 100%; background: var(--card); border-radius: 12px; overflow: hidden; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; vertical-align: top; text-align: left; }
+    th { background: #eef2ff; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; }
+    .badge-high { background: var(--high); }
+    .badge-medium { background: var(--medium); }
+    .badge-low { background: var(--low); color: #111; }
+    .badge-info { background: var(--info); }
+    .disclaimer { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 12px 16px; color: #7c2d12; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Website Security Assessment Report</h1>
+    <p class="muted">Configuration scan results for an authorized target.</p>
+    <div class="meta">
+      <p><strong>Target URL:</strong> https://example.com</p>
+      <p><strong>Scan date/time:</strong> 2026-10-21 11:32:42.841000</p>
+      <p><strong>Total findings:</strong> 1</p>
+    </div>
+    <h2>Severity summary</h2>
+    <div class="cards">
+      <div class="card"><span class="badge badge-high">High</span><strong>0</strong></div>
+      <div class="card"><span class="badge badge-medium">Medium</span><strong>0</strong></div>
+      <div class="card"><span class="badge badge-low">Low</span><strong>0</strong></div>
+      <div class="card"><span class="badge badge-info">Info</span><strong>1</strong></div>
+    </div>
+    <h2>Findings</h2>
+    <table>
+      <thead>
+        <tr><th>Check</th><th>Status</th><th>Severity</th><th>Evidence</th><th>Remediation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Test Check</td><td>Pass</td><td><span class="badge badge-info">Info</span></td><td>Test</td><td>None</td></tr>
+      </tbody>
+    </table>
+    <h2>Disclaimer</h2>
+    <p class="disclaimer">
+      This is a basic security misconfiguration checker. It does not discover every vulnerability
+      and a Pass result does not prove that a website is secure. Error or timeout results are not
+      confirmed vulnerabilities. Scan only authorized targets.
+    </p>
+  </div>
+</body>
+</html>
