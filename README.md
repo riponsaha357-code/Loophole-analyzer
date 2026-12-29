@@ -11,7 +11,7 @@ This is a **basic misconfiguration checker**. It does not prove a site is secure
 - **requests** / **urllib3** — HTTP with connection pooling
 - **BeautifulSoup** (`beautifulsoup4`) — HTML parsing for mixed content
 - **Python `ssl` / `socket`** — certificate expiry inspection
-- **Data storage** — dual persistence: **MongoDB** with automatic fallback to local structured **JSON files** (`scans/`)
+- **Data storage** — dual persistence: **MySQL** (`mysql-connector-python`) with automatic fallback to local structured **JSON files** (`scans/`)
 - **Reports** — multi-format export: **HTML** (interactive with badges), **CSV** (spreadsheet format), and **PDF** (ReportLab)
 
 ## Safe testing boundaries and SSRF protections
@@ -29,7 +29,7 @@ URL validation alone is not enough for SSRF; IP resolution and redirect checks a
 
 ## Installation and execution
 
-1. Install [Python 3.10+](https://www.python.org/) and (optional) [MongoDB](https://www.mongodb.com/) on `localhost:27017`.
+1. Install [Python 3.10+](https://www.python.org/) and (optional) **MySQL** on `localhost:3306`.
 2. From the project root:
 
 ```bash
@@ -39,7 +39,7 @@ streamlit run app.py                 # Launch web UI
 ```
 
 3. Open the Streamlit URL in the browser, enter an **authorized public** `https://` site, and click **Run Security Scan**.
-4. Download **Download HTML Report** after a scan. History is stored in MongoDB or local JSON files (`scans/`).
+4. Download **Download HTML Report** after a scan. History is stored in MySQL or local JSON files (`scans/`).
 5. Pre-generated sample reports are provided in the `sample_reports/` directory.
 
 The eight checks run **in parallel** (`ThreadPoolExecutor`, max 8 workers) on a **shared `requests.Session`** with connection pooling. Repeating the **same URL within 5 minutes** returns Streamlit-cached results (`@st.cache_data(ttl=300)`).
@@ -66,20 +66,14 @@ Each result has `check_name`, `status`, `severity`, `evidence`, and `remediation
 - Directory and sensitive-file tests use a **small approved path list** only
 - Mixed content looks at the first HTML response, not every linked page or JS-built URL
 - Incomplete or failed network checks are **not** proof of a bug
-- MongoDB is optional; scans still run if it is down
+- MySQL is optional; scans still run and fall back to local JSON storage if it is down
 - Cache can serve a 5-minute-old result for the same URL
 
 ## Future scope
 
 - Optional PDF export (ReportLab)
 - Stronger header-value scoring and cookie classification
-- JSON/CSV export as specified for the initial spec alternative to MongoDB
+- JSON/CSV export as an alternative to MySQL
 - Clearer skip vs error vs fail labels in the UI
 - Allow-list of approved domains for intern testing
 - Automated tests against a local fixture site
-
-## Screenshots 
-<img width="1024" height="538" alt="image" src="https://github.com/user-attachments/assets/0a2b6208-ec6a-4bbc-8db0-bb2e48549bed" />
-<img width="1024" height="470" alt="image" src="https://github.com/user-attachments/assets/5bd2df72-a87c-45b1-b1d1-3ea6a166a709" />
-<img width="1024" height="563" alt="image" src="https://github.com/user-attachments/assets/434f4e26-ebdb-4c11-8857-e30d4b7d3e59" />
-<img width="1024" height="176" alt="image" src="https://github.com/user-attachments/assets/c225bd23-433a-48c6-88bb-3167db40595b" />
