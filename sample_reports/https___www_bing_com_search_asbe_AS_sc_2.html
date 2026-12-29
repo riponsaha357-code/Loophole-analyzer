@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Security Assessment Report</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --card: #ffffff; --text: #1f2937; --muted: #6b7280;
+      --line: #e5e7eb; --high: #dc2626; --medium: #ea580c; --low: #ca8a04; --info: #2563eb;
+    }
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 48px; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 12px; }
+    .meta { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+    .meta p { margin: 6px 0; }
+    .muted { color: var(--muted); }
+    .cards { display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
+    .card { background: var(--card); min-width: 120px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; text-align: center; }
+    .card strong { display: block; margin-bottom: 6px; }
+    table { border-collapse: collapse; width: 100%; background: var(--card); border-radius: 12px; overflow: hidden; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; vertical-align: top; text-align: left; }
+    th { background: #eef2ff; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; }
+    .badge-high { background: var(--high); }
+    .badge-medium { background: var(--medium); }
+    .badge-low { background: var(--low); color: #111; }
+    .badge-info { background: var(--info); }
+    .disclaimer { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 12px 16px; color: #7c2d12; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Website Security Assessment Report</h1>
+    <p class="muted">Configuration scan results for an authorized target.</p>
+    <div class="meta">
+      <p><strong>Target URL:</strong> https://www.bing.com/search?asbe=AS&amp;sc=24-4&amp;qs=MB&amp;pq=Flip&amp;sk=CSYN1UAS8LS3AS7LC1FT1&amp;filters=ufn%3a%22Flipkart%22+sid%3a%22c729bfe2-b78a-cf69-fac8-0313f84c02a5%22&amp;pglt=299&amp;q=flipkart&amp;cvid=6634c974232541b984f3e068512f003f&amp;gs_lcrp=EgRlZGdlKgcIABAuGPkHMgcIABAuGPkHMgYIARBFGDkyBggCEAAYQDIGCAMQABhAMgYIBBAAGEAyBggFEAAYQDIGCAYQABhAMgYIBxAAGEAyBggIEAUYQNIBCDI1OTFqMGo3qAIAsAIA&amp;FORM=ANNTA1&amp;adppc=EDGEESS&amp;PC=HCTS</p>
+      <p><strong>Scan date/time:</strong> 2026-10-21 11:34:15.505000</p>
+      <p><strong>Total findings:</strong> 8</p>
+    </div>
+    <h2>Severity summary</h2>
+    <div class="cards">
+      <div class="card"><span class="badge badge-high">High</span><strong>0</strong></div>
+      <div class="card"><span class="badge badge-medium">Medium</span><strong>2</strong></div>
+      <div class="card"><span class="badge badge-low">Low</span><strong>0</strong></div>
+      <div class="card"><span class="badge badge-info">Info</span><strong>6</strong></div>
+    </div>
+    <h2>Findings</h2>
+    <table>
+      <thead>
+        <tr><th>Check</th><th>Status</th><th>Severity</th><th>Evidence</th><th>Remediation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>HTTPS Availability</td><td>Pass</td><td><span class="badge badge-info">Info</span></td><td>HTTPS responded with status 200 for https://www.bing.com/.</td><td>Continue serving the site exclusively over HTTPS.</td></tr><tr><td>SSL Certificate</td><td>Pass</td><td><span class="badge badge-info">Info</span></td><td>Certificate for r.bing.com is valid until 2027-04-28 01:47 UTC.</td><td>Keep monitoring certificate expiry and automate renewal.</td></tr><tr><td>Security Headers</td><td>Fail</td><td><span class="badge badge-medium">Medium</span></td><td>Missing Headers:
+- X-Frame-Options (recommended: SAMEORIGIN)
+- X-Content-Type-Options (recommended: nosniff)
+- Referrer-Policy (recommended: strict-origin-when-cross-origin)
+
+Present Headers:
+- Content-Security-Policy: script-src https: &#x27;strict-dynamic&#x27; &#x27;report-sample&#x27; &#x27;wasm-unsafe-eval&#x27; &#x27;nonce-YJX03QHSc3w2RuGy4vQIfvVvjA0pr1EA8eUXckb7kVY=&#x27;; base-uri &#x27;self&#x27;;
+- Strict-Transport-Security: max-age=31536000; includeSubDomains; preload</td><td>Add the missing headers at the reverse proxy or origin. Starting values:
+Apache (.htaccess):
+Header always set Content-Security-Policy &quot;default-src &#x27;self&#x27;&quot;
+Header always set Strict-Transport-Security &quot;max-age=31536000; includeSubDomains; preload&quot;
+Header always set X-Frame-Options &quot;SAMEORIGIN&quot;
+Header always set X-Content-Type-Options &quot;nosniff&quot;
+Header always set Referrer-Policy &quot;strict-origin-when-cross-origin&quot;
+
+Nginx:
+add_header Content-Security-Policy &quot;default-src &#x27;self&#x27;&quot; always;
+add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains; preload&quot; always;
+add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+add_header X-Content-Type-Options &quot;nosniff&quot; always;
+add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+
+Cloudflare (Transform Rules -&gt; Modify Response Header, or Page Rules):
+Set static: Content-Security-Policy = default-src &#x27;self&#x27;
+Set static: Strict-Transport-Security = max-age=31536000; includeSubDomains; preload
+Set static: X-Frame-Options = SAMEORIGIN
+Set static: X-Content-Type-Options = nosniff
+Set static: Referrer-Policy = strict-origin-when-cross-origin
+Tighten CSP to match your real scripts, styles, and CDNs before using report-only then enforce.</td></tr><tr><td>Cookie Security</td><td>Fail</td><td><span class="badge badge-medium">Medium</span></td><td>Cookie flag issues (names only; values omitted): MUID: missing HttpOnly (Medium); MUIDB: missing Secure (Medium), SameSite (Low); _EDGE_S: missing Secure (Medium), SameSite (Low); _EDGE_V: missing Secure (Medium), SameSite (Low); _SS: missing Secure (Medium), HttpOnly (Medium), SameSite (Low); SRCHS: missing Secure (Medium), HttpOnly (Medium), SameSite (Low); SRCHHPGUSR: missing Secure (Medium), HttpOnly (Medium), SameSite (Low); SRCHD: missing Secure (Medium), HttpOnly (Medium), SameSite (Low); SRCHUID: missing Secure (Medium), HttpOnly (Medium), SameSite (Low); SRCHUSR: missing Secure (Medium), HttpOnly (Medium), SameSite (Low)</td><td>Mark session cookies Secure, HttpOnly, and SameSite=Lax or Strict.</td></tr><tr><td>Server Disclosure</td><td>Pass</td><td><span class="badge badge-info">Info</span></td><td>No Server or X-Powered-By header was present.</td><td>Avoid adding detailed software versions to HTTP banners.</td></tr><tr><td>Directory Listing</td><td>Pass</td><td><span class="badge badge-info">Info</span></td><td>No listing markers found on approved test paths: /images/, /uploads/, /static/.</td><td>Keep directory browsing disabled.</td></tr><tr><td>Sensitive Files</td><td>Pass</td><td><span class="badge badge-info">Info</span></td><td>robots.txt is publicly readable (common; not treated as a secret). No sensitive config files were confirmed at /.env or /.git/HEAD.</td><td>Keep configuration and VCS files outside the web root.</td></tr><tr><td>Mixed Content</td><td>Pass</td><td><span class="badge badge-info">Info</span></td><td>No http:// img/script/link subresources were found in the HTML.</td><td>Keep all subresources on HTTPS.</td></tr>
+      </tbody>
+    </table>
+    <h2>Disclaimer</h2>
+    <p class="disclaimer">
+      This is a basic security misconfiguration checker. It does not discover every vulnerability
+      and a Pass result does not prove that a website is secure. Error or timeout results are not
+      confirmed vulnerabilities. Scan only authorized targets.
+    </p>
+  </div>
+</body>
+</html>
