@@ -204,7 +204,7 @@ def render_security_score(score_data: dict) -> None:
 
 
 def format_timestamp(value) -> str:
-    """Pretty-print MongoDB datetimes for the history table."""
+    """Pretty-print MySQL or JSON datetimes for the history table."""
     if isinstance(value, datetime):
         return value.strftime("%Y-%m-%d %H:%M:%S UTC")
     return str(value) if value else "—"
